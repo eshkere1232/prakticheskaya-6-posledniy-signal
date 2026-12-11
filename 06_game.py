@@ -1,114 +1,90 @@
-rooms = ('Библиотека', 'Зал стража', 'Мост', 'Выход')
+rooms = ('Библиотека', 'Зал стража', 'Башня')
 inventory = []
 completed = set()
 items = {
-    'карта': 'На ней отмечены четыре комнаты.',
-    'ключ': 'Медный ключ от зала стража.',
-    'фонарь': 'Поможет пройти мимо стража.',
-    'верёвка': 'Её можно привязать к мосту.',
-    'жетон': 'На жетоне написана цифра 4.'
+    'ключ': 'Открывает первую дверь',
+    'фонарь': 'Отпугивает стража',
+    'верёвка': 'Помогает спуститься с башни'
 }
-clues = {'Библиотека': 3, 'Зал стража': 1, 'Мост': 4}
 
 
 def show_inventory():
-    if inventory:
-        print('У вас:', ', '.join(inventory))
-    else:
+    if not inventory:
         print('Инвентарь пуст')
-
-
-def show_items():
+        return
     for item in inventory:
-        print(item + ': ' + items[item])
-
-
-def get_command():
-    return input('Ваше действие: ').strip().lower()
+        print(item, '—', items[item])
 
 
 def library():
     print()
-    print('Уровень 1. Библиотека')
-    print('Вы проснулись в старом замке.')
-    print('На столе лежит карта. На шкафу стоит закрытая шкатулка.')
-    print('За дверью слышны шаги стража.')
-    print('Напишите «помощь», чтобы увидеть команды.')
-    box_open = False
+    print('Комната 1: Библиотека')
+    print('Вы заперты в библиотеке старого замка.')
+    print('На столе лежит закрытая коробка.')
+    print('Введите «помощь», чтобы узнать команды.')
 
     while True:
-        command = get_command()
+        command = input('Действие: ').strip().lower()
 
         if command == 'помощь':
-            print('осмотреть, взять карту, открыть шкатулку, взять ключ')
-            print('инвентарь, предметы, выйти')
+            print('осмотреть, ответить, взять ключ, открыть дверь')
+            print('инвентарь, выход')
 
         elif command == 'осмотреть':
-            print('На полке три красные книги.')
-            print('На шкатулке написано: «Сколько красных книг?»')
-            print('Рядом лежит карта.')
+            print('На полке стоят три красные книги.')
+            print('На коробке вопрос: сколько красных книг?')
 
-        elif command == 'взять карту':
-            if 'карта' in inventory:
-                print('Карта уже у вас.')
+        elif command == 'ответить':
+            answer = input('Сколько красных книг? ').strip()
+            if answer == '3':
+                completed.add('коробка открыта')
+                print('Верно! Коробка открылась. Внутри ключ.')
             else:
-                inventory.append('карта')
-                print('Вы взяли карту.')
-
-        elif command == 'открыть шкатулку':
-            if box_open:
-                print('Шкатулка уже открыта.')
-            else:
-                answer = input('Сколько красных книг? ').strip()
-                if answer == str(clues['Библиотека']):
-                    box_open = True
-                    print('Шкатулка открылась. Внутри ключ.')
-                else:
-                    print('Неверный ответ. Посмотрите на полку.')
+                print('Неверно. Осмотрите комнату ещё раз.')
 
         elif command == 'взять ключ':
-            if not box_open:
-                print('Сначала откройте шкатулку.')
+            if 'коробка открыта' not in completed:
+                print('Сначала откройте коробку.')
             elif 'ключ' in inventory:
                 print('Ключ уже у вас.')
             else:
                 inventory.append('ключ')
+                print('Вы взяли ключ.')
+
+        elif command == 'открыть дверь':
+            if 'ключ' in inventory:
                 completed.add(rooms[0])
-                print('Вы взяли ключ и открыли следующую дверь.')
+                print('Вы открыли дверь и вышли из библиотеки.')
                 return True
+            print('Нужен ключ.')
 
         elif command == 'инвентарь':
             show_inventory()
 
-        elif command == 'предметы':
-            show_items()
-
-        elif command == 'выйти':
+        elif command == 'выход':
             return False
 
         else:
-            print('Неизвестная команда. Напишите «помощь».')
+            print('Неизвестная команда. Введите «помощь».')
 
 
 def guard_hall():
     print()
-    print('Уровень 2. Зал стража')
-    print('Дверь открыта, но в зале стоит страж.')
-    print('Слева на полке лежит фонарь.')
-    print('Страж боится яркого света.')
-    guard_gone = False
+    print('Комната 2: Зал стража')
+    print('Перед следующей дверью стоит страж.')
+    print('На полу лежит фонарь.')
+    print('Введите «помощь», чтобы узнать команды.')
 
     while True:
-        command = get_command()
+        command = input('Действие: ').strip().lower()
 
         if command == 'помощь':
             print('осмотреть, взять фонарь, использовать фонарь')
-            print('ответить, пройти, инвентарь, предметы, выйти')
+            print('ответить, открыть дверь, инвентарь, выход')
 
         elif command == 'осмотреть':
-            print('В зале один страж.')
-            print('На двери надпись: «Сколько стражей в зале?»')
-            print('На полке лежит фонарь.')
+            print('В зале один страж. Он боится света.')
+            print('На двери вопрос: сколько стражей в зале?')
 
         elif command == 'взять фонарь':
             if 'фонарь' in inventory:
@@ -120,63 +96,58 @@ def guard_hall():
         elif command == 'использовать фонарь':
             if 'фонарь' not in inventory:
                 print('Сначала возьмите фонарь.')
-            elif guard_gone:
-                print('Страж уже убежал.')
+            elif 'страж ушёл' in completed:
+                print('Страж уже ушёл.')
             else:
-                guard_gone = True
+                completed.add('страж ушёл')
                 print('Вы включили фонарь. Страж убежал.')
 
         elif command == 'ответить':
-            answer = input('Сколько стражей было в зале? ').strip()
-            if answer == str(clues['Зал стража']):
-                completed.add('загадка стража')
-                print('Верно. Дверь готова открыться.')
+            answer = input('Сколько стражей? ').strip()
+            if answer == '1':
+                completed.add('ответ стража')
+                print('Верно! Замок на двери щёлкнул.')
             else:
-                print('Неверный ответ.')
+                print('Неверно. Осмотрите зал ещё раз.')
 
-        elif command == 'пройти':
-            if not guard_gone:
-                print('Сначала отвлеките стража.')
-            elif 'загадка стража' not in completed:
+        elif command == 'открыть дверь':
+            if 'страж ушёл' not in completed:
+                print('Страж не даёт пройти.')
+            elif 'ответ стража' not in completed:
                 print('Сначала ответьте на вопрос двери.')
             else:
                 completed.add(rooms[1])
-                print('Вы прошли в следующую комнату.')
+                print('Вы прошли в башню.')
                 return True
 
         elif command == 'инвентарь':
             show_inventory()
 
-        elif command == 'предметы':
-            show_items()
-
-        elif command == 'выйти':
+        elif command == 'выход':
             return False
 
         else:
-            print('Неизвестная команда. Напишите «помощь».')
+            print('Неизвестная команда. Введите «помощь».')
 
 
-def bridge():
+def tower():
     print()
-    print('Уровень 3. Мост')
-    print('Перед вами сломанный мост.')
-    print('На земле лежат верёвка и жетон.')
-    print('На табличке написано: «Сколько комнат на карте?»')
-    bridge_fixed = False
+    print('Комната 3: Башня')
+    print('Вы поднялись на башню. Внизу виден выход из замка.')
+    print('На полу лежит верёвка.')
+    print('Введите «помощь», чтобы узнать команды.')
 
     while True:
-        command = get_command()
+        command = input('Действие: ').strip().lower()
 
         if command == 'помощь':
-            print('осмотреть, взять верёвку, взять жетон')
-            print('использовать верёвку, ответить, перейти')
-            print('инвентарь, предметы, выйти')
+            print('осмотреть, взять верёвку, использовать верёвку')
+            print('ответить, выйти, инвентарь, выход')
 
         elif command == 'осмотреть':
-            print('На карте:', ', '.join(rooms))
-            print('Мост можно починить верёвкой.')
-            print('Рядом лежит жетон.')
+            print('Верёвку можно привязать к перилам.')
+            print('На стене вопрос: сколько комнат в замке?')
+            print('Вы прошли:', ', '.join(rooms))
 
         elif command == 'взять верёвку':
             if 'верёвка' in inventory:
@@ -185,108 +156,60 @@ def bridge():
                 inventory.append('верёвка')
                 print('Вы взяли верёвку.')
 
-        elif command == 'взять жетон':
-            if 'жетон' in inventory:
-                print('Жетон уже у вас.')
-            else:
-                inventory.append('жетон')
-                print('Вы взяли жетон.')
-
         elif command == 'использовать верёвку':
             if 'верёвка' not in inventory:
                 print('Сначала возьмите верёвку.')
-            elif bridge_fixed:
-                print('Мост уже починен.')
+            elif 'верёвка привязана' in completed:
+                print('Верёвка уже привязана.')
             else:
-                bridge_fixed = True
-                print('Вы привязали верёвку. Теперь мост безопасен.')
+                completed.add('верёвка привязана')
+                print('Вы привязали верёвку к перилам.')
 
         elif command == 'ответить':
-            answer = input('Сколько комнат на карте? ').strip()
-            if answer == str(clues['Мост']):
-                completed.add('загадка моста')
-                print('Верно. Табличка погасла.')
+            answer = input('Сколько комнат? ').strip()
+            if answer == str(len(rooms)):
+                completed.add('ответ башни')
+                print('Верно! Вы знаете путь к выходу.')
             else:
-                print('Неверный ответ.')
+                print('Неверно. Осмотрите башню ещё раз.')
 
-        elif command == 'перейти':
-            if 'карта' not in inventory:
-                print('Без карты нельзя проверить число комнат.')
-            elif not bridge_fixed:
-                print('Мост ещё сломан.')
-            elif 'загадка моста' not in completed:
-                print('Ответьте на вопрос таблички.')
-            elif 'жетон' not in inventory:
-                print('Возьмите жетон: он понадобится у выхода.')
+        elif command == 'выйти':
+            if 'верёвка привязана' not in completed:
+                print('Сначала привяжите верёвку.')
+            elif 'ответ башни' not in completed:
+                print('Сначала ответьте на вопрос.')
             else:
                 completed.add(rooms[2])
-                print('Вы перешли мост.')
+                print('Вы спустились и выбрались из замка!')
                 return True
 
         elif command == 'инвентарь':
             show_inventory()
 
-        elif command == 'предметы':
-            show_items()
-
-        elif command == 'выйти':
+        elif command == 'выход':
             return False
 
         else:
-            print('Неизвестная команда. Напишите «помощь».')
-
-
-def exit_room():
-    print()
-    print('Уровень 4. Выход')
-    print('Перед вами дверь с кодом из трёх цифр.')
-    print('Цифры спрятаны в заданиях первых трёх комнат.')
-
-    while True:
-        command = get_command()
-
-        if command == 'помощь':
-            print('осмотреть, ввести код, инвентарь, предметы, выйти')
-
-        elif command == 'осмотреть':
-            print('Первая цифра: число красных книг.')
-            print('Вторая цифра: число стражей.')
-            print('Третья цифра написана на жетоне.')
-
-        elif command == 'ввести код':
-            if 'жетон' not in inventory:
-                print('Сначала найдите жетон.')
-                continue
-            code = input('Трёхзначный код: ').strip()
-            correct = ''.join(str(clues[room]) for room in rooms[:3])
-            if code == correct:
-                completed.add(rooms[3])
-                print('Дверь открылась. Вы выбрались из замка!')
-                print('Пройдено комнат:', len(completed & set(rooms)))
-                return True
-            print('Код неверный. Проверьте подсказки.')
-
-        elif command == 'инвентарь':
-            show_inventory()
-
-        elif command == 'предметы':
-            show_items()
-
-        elif command == 'выйти':
-            return False
-
-        else:
-            print('Неизвестная команда. Напишите «помощь».')
+            print('Неизвестная команда. Введите «помощь».')
 
 
 def main():
     print('Побег из замка')
-    print('Пройдите четыре комнаты и откройте выход.')
-    for level in (library, guard_hall, bridge, exit_room):
-        if not level():
-            print('Игра окончена.')
-            return
-    print('Победа!')
+    print('Пройдите три комнаты и найдите выход.')
+
+    if not library():
+        print('Игра остановлена.')
+        return
+
+    if not guard_hall():
+        print('Игра остановлена.')
+        return
+
+    if not tower():
+        print('Игра остановлена.')
+        return
+
+    print('Победа! Пройдено комнат:', len(completed & set(rooms)))
 
 
 if __name__ == '__main__':
